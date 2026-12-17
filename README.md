@@ -1,19 +1,51 @@
 # E-Commerce Shipping Delay Prediction
 
-A Streamlit app that predicts whether an e-commerce order will reach the customer on time, using a Random Forest classifier.
+A Streamlit classification app that predicts whether an e-commerce order will reach the customer on time, using a Random Forest classifier.
 
 **Name:** Anberin Ahmadi
+
 **Student number:** 0515240044 
+
+## problem 
+
+Late deliveries make customers unhappy, so if a company knows early which orders are risky, it can act before the customer complains.
 
 ## Dataset
 
-E-Commerce Shipping Data (Prachi Gopalani, Kaggle): https://www.kaggle.com/datasets/prachi13/customer-analytics
-
-The file is stored in `data/ecommerce_shipping.csv`. The target is `Reached.on.Time_Y.N` (1 = NOT on time, 0 = on time).
+- **Dataset Name:** E-Commerce Shipping Data
+- **Source:** Kaggle, Prachi Gopalani: https://www.kaggle.com/datasets/prachi13/customer-analytics
+- **Origin:** Order and shipping records from an international e-commerce company that sells electronic products. Each row is one shipped customer order.
+- **Size:** 10,999 rows (orders) × 12 columns (10 predictors + ID + target). There are no missing values.
+- **Target Variable:** `Reached.on.Time_Y.N`, which is categorical (binary):
+  - **1** = not on time (late), about 59.7%
+  - **0** = on time, about 40.3%
+- **Predictive Variables (10):**
+  - **Categorical (4):**
+    - `Warehouse_block`: warehouse section (A, B, C, D, F)
+    - `Mode_of_Shipment`: Ship, Flight or Road
+    - `Product_importance`: low, medium or high
+    - `Gender`: customer gender (F, M)
+  - **Numeric (6):**
+    - `Customer_care_calls`: number of calls the customer made about the order
+    - `Customer_rating`: customer's rating of the company (1 = worst, 5 = best)
+    - `Cost_of_the_Product`: product price (in US dollars)
+    - `Prior_purchases`: number of previous purchases by the customer
+    - `Discount_offered`: discount given on the product
+    - `Weight_in_gms`: product weight in grams
 
 ## App Link
 
 https://e-commerce-shipping-delay-prediction.streamlit.app/
+
+## App structure
+
+0. Introduction
+1. Data Overview
+2. Visualization
+3. Pre-processing
+4. Feature Importance
+5. Model
+6. Prediction
 
 ## How to Run
 
