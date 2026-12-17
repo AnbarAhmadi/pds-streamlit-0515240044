@@ -2,8 +2,8 @@
 
 A Streamlit app that predicts whether an e-commerce order will reach the customer on time, using a Random Forest classifier.
 
-**Name:** [YOUR NAME]
-**Student number:** 0515240044 [CONFIRM]
+**Name:** Anberin Ahmadi
+**Student number:** 0515240044 
 
 ## Dataset
 
@@ -13,7 +13,7 @@ The file is stored in `data/ecommerce_shipping.csv`. The target is `Reached.on.T
 
 ## App Link
 
-[APP LINK - add the Streamlit Community Cloud URL here]
+https://e-commerce-shipping-delay-prediction.streamlit.app/
 
 ## How to Run
 
