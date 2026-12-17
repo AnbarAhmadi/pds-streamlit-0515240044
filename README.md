@@ -1,4 +1,4 @@
-# Will It Arrive on Time? – E-Commerce Shipping Delay Prediction
+# E-Commerce Shipping Delay Prediction
 
 A Streamlit app that predicts whether an e-commerce order will reach the customer on time, using a Random Forest classifier.
 

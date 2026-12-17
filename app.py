@@ -17,11 +17,11 @@ from sklearn.metrics import accuracy_score
 # 1. App configuration
 # ==============================
 st.set_page_config(
-    page_title="Will It Arrive on Time? – E-Commerce Shipping Delay Prediction",
+    page_title="E-Commerce Shipping Delay Prediction",
     layout="wide"
 )
 
-st.title("Will It Arrive on Time? – E-Commerce Shipping Delay Prediction")
+st.title("E-Commerce Shipping Delay Prediction")
 
 # ==============================
 # 2. Load dataset
