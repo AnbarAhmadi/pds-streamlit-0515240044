@@ -84,7 +84,8 @@ st.sidebar.write("Random Forest, evaluated on the 30% test set.")
 # ==============================
 # 7. Tabs
 # ==============================
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+tab0, tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+    "Introduction",
     "1. Data Overview",
     "2. Visualization",
     "3. Pre-processing",
@@ -92,6 +93,58 @@ tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "5. Model",
     "6. Prediction"
 ])
+
+# ==============================
+# 7.1 Tab 0: Introduction
+# ==============================
+with tab0:
+    st.header("Introduction")
+
+    st.write(
+        """
+        **Aim of the project:** This app predicts whether an online order will arrive
+        **on time or late**. It uses order information such as shipment mode, product weight,
+        discount and customer care calls.
+
+        **Why it matters:** Online shopping keeps growing, and late deliveries make customers
+        unhappy and cost companies money. If a company knows early which orders are risky,
+        it can warn the customer, choose a faster shipment mode or check the warehouse
+        before a problem happens. This tool can help e-commerce companies and logistics teams.
+        """
+    )
+
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Orders in the dataset", f"{df.shape[0]:,}")
+    col2.metric("Predictive variables", X.shape[1])
+    col3.metric("Test accuracy", f"{accuracy:.2%}")
+
+    st.subheader("How the app works")
+    st.write(
+        """
+        The app follows a complete data science workflow, one tab per step:
+
+        1. **Data Overview** - the dataset, its variables and the class distribution.
+        2. **Visualization** - histogram, box plot and scatter plot with explanations.
+        3. **Pre-processing** - missing values, correlation, one-hot encoding and scale check.
+        4. **Feature Importance** - which variables matter most for the prediction.
+        5. **Model** - Random Forest classifier, train/test split and test results.
+        6. **Prediction** - enter a new order and get a prediction.
+
+        The model's accuracy and error rate are always visible in the sidebar.
+        """
+    )
+
+    st.subheader("Methods at a glance")
+    st.write(
+        """
+        - **Task:** binary classification (target `Reached.on.Time_Y.N`: 1 = late, 0 = on time)
+        - **Algorithm:** Random Forest (100 decision trees)
+        - **Evaluation:** hold-out method, stratified 70% training / 30% test split, accuracy and error rate
+        - **Data leakage prevention:** everything the model learns comes from the training data only
+        """
+    )
+
+    st.caption("Dataset: E-Commerce Shipping Data (Prachi Gopalani, Kaggle). Programming for Data Science term project.")
 
 # ==============================
 # 8. Tab 1: Data Overview
