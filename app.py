@@ -10,7 +10,9 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score
+from sklearn.metrics import accuracy_score, confusion_matrix, precision_score, recall_score
+from sklearn.feature_selection import chi2
+from sklearn.preprocessing import MinMaxScaler
 
 
 # ==============================
@@ -220,7 +222,7 @@ with tab2:
         st.pyplot(fig)
 
     with col2:
-        st.write(
+        st.info(
             """
             A histogram shows how the values of one variable are spread out.
             Look at the shape: is it symmetric, skewed, or does it have gaps?
@@ -245,7 +247,7 @@ with tab2:
         st.pyplot(fig)
 
     with col2:
-        st.write(
+        st.info(
             """
             The box plot compares the variable for on-time and late orders.
             If the two boxes sit at clearly different heights, the variable helps
@@ -271,7 +273,7 @@ with tab2:
         st.pyplot(fig)
 
     with col2:
-        st.write(
+        st.info(
             """
             The scatter plot shows two variables at once and colors each point by the result.
             With the default choice, orders with a discount above about 10 are almost all late,
@@ -300,9 +302,15 @@ with tab3:
 
     with col2:
         if df.isnull().sum().sum() == 0:
-            st.write("**There are no missing values** in any column, so no imputation or row removal is needed.")
+            st.write(
+                """
+                **There are no missing values** in any column, so no imputation or row removal is needed.
+                If there were missing values, the fill value (median for numeric, mode for categorical
+                columns) would be calculated on the **training set only** to avoid data leakage.
+                """
+            )
         else:
-            st.write("**Some columns have missing values** and they must be handled before modelling.")
+            st.warning("**Some columns have missing values** and they must be handled before modelling.")
 
     # Correlation heatmap (training data only)
     st.subheader("Correlation Heatmap")
@@ -319,13 +327,18 @@ with tab3:
         st.pyplot(fig)
 
     with col2:
-        st.write(
+        st.info(
             """
-            The heatmap uses the **training data only**. The target has its strongest
-            correlation with `Discount_offered` (about +0.39) and `Weight_in_gms` (about -0.28);
-            all other correlations with the target are close to 0.
-            Predictors are mostly weakly related to each other, so there is little redundancy.
-            Correlation only captures linear relations, so we also check feature importance.
+            The heatmap uses the **training data only**.
+
+            - **With the target:** the strongest correlations are `Discount_offered` (about +0.39)
+              and `Weight_in_gms` (about -0.28). All other correlations with the target are close to 0.
+            - **Strongest pairs of predictors:** `Discount_offered` and `Weight_in_gms` (about -0.37),
+              and `Customer_care_calls` and `Cost_of_the_Product` (about +0.32).
+            - **Redundant variables:** no pair is strongly correlated (none above about 0.7), so no
+              variable repeats the information of another. **All predictors are kept.**
+
+            Correlation only captures linear relations, so we also check feature importance in Tab 4.
             """
         )
 
@@ -336,7 +349,9 @@ with tab3:
         Random Forest in scikit-learn needs numbers, so the text columns are converted with
         `pd.get_dummies(drop_first=True, dtype=int)`. `drop_first=True` removes one category per
         column to avoid duplicated information. The encoding is learned from `X_train`, and
-        `X_test` is then aligned to the same columns with `reindex`.
+        `X_test` is then aligned to the same columns with `reindex`. If the test set or the user's
+        input in Tab 6 contains a category that was not in the training data, it gets 0 in all
+        columns (`reindex(..., fill_value=0)`), similar to `handle_unknown='ignore'`.
         """
     )
 
@@ -360,7 +375,7 @@ with tab3:
         st.dataframe(scale_df, width="stretch")
 
     with col2:
-        st.write(
+        st.success(
             """
             The numeric variables are on very different scales (ratings from 1 to 5,
             weight up to about 7800 grams). **We do not scale them.** A Random Forest splits
@@ -373,7 +388,40 @@ with tab3:
 # 11. Tab 4: Feature Importance
 # ==============================
 with tab4:
-    st.header("Feature Importance")
+    st.header("Feature Importance & Selection")
+
+    st.write(
+        f"""
+        To find out which predictive variables contribute most to classifying an order as
+        **on time or late** without causing data leakage, the dataset is split into a
+        **70% training set ({X_train.shape[0]:,} orders)** and a **30% test set ({X_test.shape[0]:,} orders)**
+        before computing any target-based importance scores. With about 11,000 orders, a 70/30 split
+        gives the model enough data to learn from while keeping a large unseen sample for a reliable
+        evaluation. **Stratified sampling** keeps the original class distribution (about 60% late,
+        40% on time) the same in both sets. **All scores below are computed on the training set only.**
+        """
+    )
+
+    st.subheader("Why These Two Techniques?")
+    st.write(
+        """
+        The predictors are a mix of **6 numeric** and **4 categorical** (one-hot encoded) variables,
+        so two techniques are used to look at feature relevance from two different angles:
+
+        - **Random Forest importance (embedded method):** Random Forest importance was chosen because
+          it ranks numeric and encoded categorical predictors in one list, is not affected by the
+          different scales, considers all features together, and comes from the same model used in
+          Tab 5, so it shows what our model actually relies on.
+        - **Chi-squared test (filter method):** a statistical test that checks each predictor on its own
+          against the target. It is well suited to categorical variables and gives a **p-value**, so it
+          shows which features are statistically related to late delivery, independently of any model.
+        """
+    )
+
+    # ------------------------------
+    # Random Forest importance
+    # ------------------------------
+    st.subheader("1. Random Forest Feature Importance")
 
     importance_df = pd.DataFrame({
         "Feature": X_train_enc.columns,
@@ -390,24 +438,115 @@ with tab4:
     col1, col2 = st.columns([1, 2])
 
     with col1:
-        st.dataframe(importance_df, width="stretch")
+        st.dataframe(importance_df.round(3), width="stretch")
 
     with col2:
-        fig, ax = plt.subplots(figsize=(7, 6))
+        fig, ax = plt.subplots(figsize=(7, 5))
         sns.barplot(data=importance_df, x="Importance", y="Feature", ax=ax)
         ax.set_xlabel("Importance")
         ax.set_ylabel("Feature")
         ax.set_title("Random Forest Feature Importance")
         st.pyplot(fig)
 
-    st.write(
+    st.info(
         """
         **Interpretation:** `Weight_in_gms`, `Discount_offered` and `Cost_of_the_Product` are the
         most important features and together carry most of the importance. The encoded
         categories (warehouse block, shipment mode, gender, product importance) have low
-        importance. This agrees with the correlation heatmap, where discount and weight were the
-        strongest variables. Note that importance shows which features the model uses,
-        not that they cause late deliveries.
+        importance. This matches what we saw in Tab 2: in the box plots and the scatter plot,
+        late orders had clearly **higher discounts** and **lower weights**, and orders with a
+        discount above about 10 were almost all late. It also agrees with the correlation heatmap
+        in Tab 3. Importance shows which features the model uses, not that they cause late deliveries.
+        """
+    )
+
+    # ------------------------------
+    # Chi-squared test
+    # ------------------------------
+    st.subheader("2. Chi-Squared Test")
+
+    # chi2 needs non-negative values, so the scaler is fitted on the training data only
+    chi_scaler = MinMaxScaler()
+    X_train_scaled = chi_scaler.fit_transform(X_train_enc)
+
+    chi_scores, p_values = chi2(X_train_scaled, y_train)
+
+    chi2_df = pd.DataFrame({
+        "Feature": X_train_enc.columns,
+        "Chi2 Score": chi_scores,
+        "p-value": p_values
+    }).sort_values("Chi2 Score", ascending=False).reset_index(drop=True)
+
+    st.write(
+        """
+        The chi-squared test needs non-negative values, so the encoded training data is first
+        scaled to [0, 1] with `MinMaxScaler` (fitted on **X_train only**), as in the course example.
+        A higher score means a stronger relationship with the target. A **p-value below 0.05**
+        means the relationship is statistically significant.
+        """
+    )
+
+    col1, col2 = st.columns([1, 2])
+
+    with col1:
+        st.dataframe(chi2_df.round(4), width="stretch")
+
+    with col2:
+        fig, ax = plt.subplots(figsize=(7, 5))
+        sns.barplot(data=chi2_df, x="Chi2 Score", y="Feature", ax=ax)
+        ax.set_xlabel("Chi-Squared Score")
+        ax.set_ylabel("Feature")
+        ax.set_title("Chi-Squared Scores (Training Data)")
+        st.pyplot(fig)
+
+    significant = chi2_df[chi2_df["p-value"] < 0.05]["Feature"].tolist()
+
+    st.info(
+        f"""
+        **Interpretation:** `Discount_offered` has by far the highest score, followed by
+        `Weight_in_gms`. Only **{len(significant)}** features are significant at the 5% level:
+        {", ".join("`" + f + "`" for f in significant)}. All other features, including every
+        categorical variable, have p-values above 0.05, so on their own they show no clear
+        relationship with late delivery.
+        """
+    )
+
+    # ------------------------------
+    # Comparison
+    # ------------------------------
+    st.subheader("Comparison of the Two Techniques")
+    st.success(
+        """
+        Both techniques agree that **discount and weight** are the strongest predictors and that the
+        categorical variables add very little. The order differs: the chi-squared test ranks
+        **discount** clearly first, while Random Forest ranks **weight** slightly above discount and also
+        gives `Cost_of_the_Product` a high importance even though its chi-squared score is low.
+        This difference is expected: the chi-squared test looks at each feature alone, while Random Forest
+        uses features together and can find thresholds in variables with many different values (such as
+        weight and cost). Together, the two methods give a consistent picture of what drives late deliveries.
+        """
+    )
+
+    # ------------------------------
+    # PCA decision
+    # ------------------------------
+    st.subheader("Why PCA Is Not Used")
+    st.write(
+        """
+        PCA (Principal Component Analysis) is useful when there are **many numeric variables that are
+        strongly correlated**, because it combines them into fewer new components and removes repeated
+        information. This dataset does not need it:
+
+        - There are only **6 numeric predictors**, so the number of variables is already small.
+        - The correlation heatmap in Tab 3 shows **no strongly correlated pairs**: the strongest is
+          `Discount_offered` and `Weight_in_gms` at about -0.37, far below a typical threshold of 0.7.
+          So there is little repeated information to remove.
+        - PCA components are **combinations of the original variables**, so they are hard to interpret.
+          Keeping the original features lets us explain clearly that discount and weight drive the prediction.
+        - Random Forest already handles this number of features well, so reducing dimensions would bring
+          no real benefit and could lose useful information.
+
+        For these reasons, the model uses the original (encoded) features without PCA.
         """
     )
 
@@ -415,39 +554,142 @@ with tab4:
 # 12. Tab 5: Model
 # ==============================
 with tab5:
-    st.header("Model")
+    st.header("Classification Model: Random Forest")
 
+    # ------------------------------
+    # Setup
+    # ------------------------------
+    st.write(
+        f"""
+        **Train/test split:** 70/30 (`train_test_split`, `stratify=y`, `random_state=1903`):
+        {X_train.shape[0]:,} orders for training, {X_test.shape[0]:,} for testing. Stratifying keeps the
+        60/40 late/on-time ratio the same in both sets, and the fixed `random_state` makes the split
+        reproducible. The split is done **before** any encoding, so the test orders stay truly unseen.
+        """
+    )
     st.write(
         """
-        **Why Random Forest?** It combines many decision trees, handles numeric and encoded
-        categorical variables without scaling, can capture non-linear relations, and gives
-        feature importance. It is also a model we used in class, so it is easy to explain.
+        **Why Random Forest:** the predictors mix numeric values with very different scales and one-hot
+        encoded categories. kNN is distance-based, so it would need scaling, and the 9 one-hot 0/1 columns
+        would distort the distances. A forest needs no scaling (see the Tab 3 decision), gives feature
+        importances (Tab 4) and is stable because 100 trees vote together.
+        """
+    )
+    st.write(
+        """
+        **Pipeline (no leakage):** `pd.get_dummies(X_train, drop_first=True)` → `RandomForestClassifier(n_estimators=100, random_state=1903)`.
+        The encoding columns and the model are learned from the **training orders only**. The test set and the
+        user input in Tab 6 are encoded the same way and aligned to the training columns with
+        `reindex(columns=X_train_enc.columns, fill_value=0)`. No imputation or scaling was needed, so nothing
+        else learns from the data.
         """
     )
 
-    col1, col2 = st.columns(2)
+    # ------------------------------
+    # Model results
+    # ------------------------------
+    st.subheader("Model Results")
+
+    baseline = y_train.value_counts(normalize=True).max()
+
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Test Accuracy", f"{accuracy:.2%}")
+    m2.metric("Test Error Rate", f"{error_rate:.2%}")
+    m3.metric("Baseline (always 'late')", f"{baseline:.2%}")
+
+    st.success(
+        "The model is better than the baseline, but the improvement is modest, "
+        "so late deliveries are only partly explained by these variables."
+    )
+
+    st.subheader("Pipeline Summary")
+    pipeline_steps = [
+        ("1. Raw data", f"{df.shape[0]:,} orders"),
+        ("2. Drop ID", "row number only"),
+        ("3. Split", "70/30, stratified"),
+        ("4. Encode", "one-hot, learned from X_train"),
+        ("5. Train", "Random Forest on X_train"),
+        ("6. Evaluate", "accuracy on the test set"),
+        ("7. Predict", "new orders in Tab 6")
+    ]
+    step_cols = st.columns(len(pipeline_steps))
+    for col, (step, detail) in zip(step_cols, pipeline_steps):
+        with col:
+            with st.container(border=True):
+                st.markdown(f"**{step}**")
+                st.caption(detail)
+
+    st.write("**Confusion matrix and precision / recall (test set)**")
+
+    cm = confusion_matrix(y_test, test_pred, labels=[0, 1])
+    class_labels = ["On time", "Late"]
+
+    col1, col2 = st.columns([1.2, 1])
 
     with col1:
-        st.subheader("Setup")
-        st.write(f"**Training rows:** {X_train.shape[0]} (70%)")
-        st.write(f"**Test rows:** {X_test.shape[0]} (30%)")
-        st.write("**Split:** `train_test_split(test_size=0.3, random_state=1903, stratify=y)`")
-        st.write("**Model:** `RandomForestClassifier(n_estimators=100, random_state=1903)`")
-        st.write(
-            "The split is done **before** encoding, so the test data never influences "
-            "the encoding or the model (no data leakage)."
-        )
+        fig, ax = plt.subplots(figsize=(4.5, 3.5))
+        sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", cbar=False,
+                    xticklabels=class_labels, yticklabels=class_labels, ax=ax)
+        ax.set_xlabel("Predicted")
+        ax.set_ylabel("Actual")
+        ax.set_title("Confusion Matrix (Test Set)")
+        st.pyplot(fig)
 
     with col2:
-        st.subheader("Test Results")
-        st.write(f"**Test accuracy:** {accuracy:.2%}")
-        st.write(f"**Test error rate:** {error_rate:.2%}")
-        baseline = y_train.value_counts(normalize=True).max()
-        st.write(f"**Baseline (always predict the most common class):** {baseline:.2%}")
-        st.write(
-            "The model is better than the baseline, but the improvement is modest, "
-            "so late deliveries are only partly explained by these variables."
+        pr_df = pd.DataFrame({
+            "Class": class_labels,
+            "Precision": precision_score(y_test, test_pred, average=None, labels=[0, 1]),
+            "Recall": recall_score(y_test, test_pred, average=None, labels=[0, 1]),
+            "Test orders": [int((y_test == 0).sum()), int((y_test == 1).sum())]
+        })
+        st.dataframe(pr_df.round(3), width="stretch", hide_index=True)
+
+        st.info(
+            f"""
+            Out of **{cm.sum():,}** test orders, **{cm[0, 0] + cm[1, 1]:,}** were predicted correctly.
+            The model caught **{cm[1, 1]:,}** of the **{cm[1].sum():,}** late orders
+            (recall **{cm[1, 1] / cm[1].sum():.0%}**), and when it says "late" it is right
+            **{cm[1, 1] / cm[:, 1].sum():.0%}** of the time (precision).
+            The main weakness: **{cm[1, 0]:,}** late orders were predicted as on time,
+            so the company would not be warned about them.
+            """
         )
+
+    # ------------------------------
+    # Key decisions
+    # ------------------------------
+    st.subheader("Key Decisions")
+
+    high_discount = df["Discount_offered"] > 10
+    mid_weight = df["Weight_in_gms"].between(2000, 4000)
+    clear_rule = high_discount | mid_weight
+    recall_on_time = cm[0, 0] / cm[0].sum()
+    recall_late = cm[1, 1] / cm[1].sum()
+    train_accuracy = model.score(X_train_enc, y_train)
+
+    st.write(
+        f"""
+        - **Why Accuracy Is ~{accuracy:.0%}:** Only part of the data follows a clear pattern. Orders with a
+          discount above `10` are `{df.loc[high_discount, target].mean():.0%}` late, and orders weighing
+          `2,000-4,000` grams are `{df.loc[mid_weight, target].mean():.1%}` late. Together these are only about
+          `{clear_rule.mean():.0%}` of all orders. For the remaining `{(~clear_rule).sum():,}` orders, only
+          `{df.loc[~clear_rule, target].mean():.0%}` are late, which is close to a coin flip, and the other variables
+          are not significantly related to delays (chi-squared test in Tab 4). Important factors such as delivery
+          distance, traffic or weather are **not in the data**. This creates overlap in the confusion matrix
+          (`{cm[1, 0]:,}` of `{cm[1].sum():,}` actual late orders are predicted as on time).
+        - **Handling Class Imbalance:** The classes are only slightly imbalanced (`{y.mean():.0%}` late,
+          `{1 - y.mean():.0%}` on time), so no class weights or oversampling were needed. Stratified sampling keeps
+          this ratio in both sets, and the model is compared with the `{baseline:.1%}` baseline of always predicting
+          "late". The model does not ignore the smaller class: recall is `{recall_on_time:.1%}` for on-time and
+          `{recall_late:.1%}` for late orders.
+        - **Why No Normalization, Imputation or PCA:** Random Forest uses thresholds, so different scales do not
+          change the result (Tab 3). The dataset has `0` missing values, and with only `6` numeric predictors and
+          no strongly correlated pairs (strongest about `-0.37`), PCA would not help (Tab 4).
+        - **Training vs. Test Accuracy:** The model reaches `{train_accuracy:.0%}` on the training set but
+          `{accuracy:.1%}` on the test set, because fully grown trees also memorize random noise in the training
+          data. The test result is the one reported, because it shows how the model performs on new orders.
+        """
+    )
 
 # ==============================
 # 13. Tab 6: Prediction
