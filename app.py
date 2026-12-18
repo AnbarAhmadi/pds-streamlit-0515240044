@@ -166,25 +166,37 @@ with tab1:
     st.subheader("Class Distribution")
     class_counts = y.value_counts().sort_index()
 
-    col1, col2 = st.columns([2, 1])
+    col1, col2, col3 = st.columns([1.2, 1, 0.8])  # col3 stays empty so the chart is smaller
 
     with col1:
-        fig, ax = plt.subplots(figsize=(6, 4))
-        ax.bar([target_names[i] for i in class_counts.index], class_counts.values)
+        class_table = pd.DataFrame({
+            "Delivery Result": [target_names[i] for i in class_counts.index],
+            "Orders": class_counts.values,
+            "Share": (class_counts.values / len(y)).round(3)
+        })
+        st.dataframe(class_table, width="stretch", hide_index=True)
+
+        st.info(
+            f"""
+            The classes are only slightly imbalanced: about **{class_counts[1] / len(y):.0%}**
+            of the orders are late and **{class_counts[0] / len(y):.0%}** are on time.
+            Accuracy is still a fair metric here, but a model that always predicts
+            "not on time" would already be right about 60% of the time, so the model
+            is compared with this baseline.
+            """
+        )
+
+    with col2:
+        fig, ax = plt.subplots(figsize=(4, 3))
+        ax.bar(
+            [target_names[i] for i in class_counts.index],
+            class_counts.values,
+            color=["#4C72B0", "#C44E52"]
+        )
         ax.set_xlabel("Delivery Result")
         ax.set_ylabel("Number of Orders")
         ax.set_title("Class Distribution of the Target")
         st.pyplot(fig)
-
-    with col2:
-        st.write(
-            f"""
-            About **{class_counts[1] / len(y):.1%}** of the orders are NOT on time
-            and **{class_counts[0] / len(y):.1%}** are on time. The classes are
-            fairly balanced, so accuracy is a reasonable metric. A model that always
-            predicts "not on time" would already be right about 60% of the time.
-            """
-        )
 
 # ==============================
 # 9. Tab 2: Visualization
