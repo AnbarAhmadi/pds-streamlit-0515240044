@@ -84,8 +84,7 @@ st.sidebar.write("Random Forest, evaluated on the 30% test set.")
 # ==============================
 # 7. Tabs
 # ==============================
-tab0, tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
-    "Introduction",
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "1. Data Overview",
     "2. Visualization",
     "3. Pre-processing",
@@ -95,78 +94,66 @@ tab0, tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
 ])
 
 # ==============================
-# 7.1 Tab 0: Introduction
-# ==============================
-with tab0:
-    st.header("Introduction")
-
-    st.write(
-        """
-        **Aim of the project:** This app predicts whether an online order will arrive
-        **on time or late**. It uses order information such as shipment mode, product weight,
-        discount and customer care calls.
-
-        **Why it matters:** Online shopping keeps growing, and late deliveries make customers
-        unhappy and cost companies money. If a company knows early which orders are risky,
-        it can warn the customer, choose a faster shipment mode or check the warehouse
-        before a problem happens. This tool can help e-commerce companies and logistics teams.
-        """
-    )
-
-    col1, col2, col3 = st.columns(3)
-    col1.metric("Orders in the dataset", f"{df.shape[0]:,}")
-    col2.metric("Predictive variables", X.shape[1])
-    col3.metric("Test accuracy", f"{accuracy:.2%}")
-
-    st.subheader("How the app works")
-    st.write(
-        """
-        The app follows a complete data science workflow, one tab per step:
-
-        1. **Data Overview** - the dataset, its variables and the class distribution.
-        2. **Visualization** - histogram, box plot and scatter plot with explanations.
-        3. **Pre-processing** - missing values, correlation, one-hot encoding and scale check.
-        4. **Feature Importance** - which variables matter most for the prediction.
-        5. **Model** - Random Forest classifier, train/test split and test results.
-        6. **Prediction** - enter a new order and get a prediction.
-
-        The model's accuracy and error rate are always visible in the sidebar.
-        """
-    )
-
-    st.subheader("Methods at a glance")
-    st.write(
-        """
-        - **Task:** binary classification (target `Reached.on.Time_Y.N`: 1 = late, 0 = on time)
-        - **Algorithm:** Random Forest (100 decision trees)
-        - **Evaluation:** hold-out method, stratified 70% training / 30% test split, accuracy and error rate
-        - **Data leakage prevention:** everything the model learns comes from the training data only
-        """
-    )
-
-    st.caption("Dataset: E-Commerce Shipping Data (Prachi Gopalani, Kaggle). Programming for Data Science term project.")
-
-# ==============================
 # 8. Tab 1: Data Overview
 # ==============================
 with tab1:
     st.header("Data Overview")
 
+    st.subheader("Dataset and Source")
     st.write(
         """
-        **Source:** [E-Commerce Shipping Data (Prachi Gopalani, Kaggle)](https://www.kaggle.com/datasets/prachi13/customer-analytics)
+        **Dataset:** E-Commerce Shipping Data (10,999 orders, 12 columns)
 
-        **Problem:** Predict whether an order will reach the customer **on time or not**.
-        Late deliveries hurt customer satisfaction, so a company that can spot risky
-        shipments early can act before the customer is disappointed.
-
-        **One row** is one shipped product order. The **target** is `Reached.on.Time_Y.N`
-        (1 = NOT on time, 0 = on time). The **predictors** are the other columns:
-        warehouse block, mode of shipment, customer care calls, customer rating,
-        product cost, prior purchases, product importance, gender, discount and weight.
-        The `ID` column is dropped because it is only a row number.
+        **Source:** [Kaggle - Prachi Gopalani](https://www.kaggle.com/datasets/prachi13/customer-analytics).
+        The data comes from an international e-commerce company that sells electronic products.
         """
     )
+
+    st.subheader("Why It Matters Today")
+    st.write(
+        """
+        Online shopping keeps growing, and customers expect fast and reliable delivery.
+        A late order makes customers unhappy, leads to complaints and can cost the company
+        future sales. If a company can predict which orders are likely to be late, it can act
+        early: warn the customer, choose a faster shipment mode or check the warehouse.
+        This classifier can help e-commerce companies and logistics teams.
+        """
+    )
+
+    st.subheader("What One Row Represents")
+    st.write("Each row is **one shipped customer order**.")
+
+    st.subheader("Target Variable")
+    st.write(
+        """
+        `Reached.on.Time_Y.N` is a categorical (binary) variable:
+        **1 = NOT on time (late)**, **0 = on time**.
+        """
+    )
+
+    st.subheader("Predictive Variables")
+    predictors_df = pd.DataFrame({
+        "Variable": [
+            "Warehouse_block", "Mode_of_Shipment", "Product_importance", "Gender",
+            "Customer_care_calls", "Customer_rating", "Cost_of_the_Product",
+            "Prior_purchases", "Discount_offered", "Weight_in_gms"
+        ],
+        "Type": ["Categorical"] * 4 + ["Numeric"] * 6,
+        "Description": [
+            "Warehouse section the product is stored in (A, B, C, D, F)",
+            "How the order is shipped (Ship, Flight, Road)",
+            "Importance of the product (low, medium, high)",
+            "Gender of the customer (F, M)",
+            "Number of calls the customer made about the order",
+            "Customer's rating of the company (1 = worst, 5 = best)",
+            "Price of the product (USD)",
+            "Number of previous purchases by the customer",
+            "Discount given on the product",
+            "Weight of the product in grams"
+        ]
+    })
+    st.dataframe(predictors_df, width="stretch", hide_index=True)
+    st.write("The `ID` column is dropped because it is only a row number.")
 
     st.subheader("Data Preview")
     rows_to_show = st.slider("Select number of rows to display:", 5, 50, 10)
