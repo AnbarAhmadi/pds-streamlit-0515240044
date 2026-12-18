@@ -184,13 +184,26 @@ with tab1:
         st.dataframe(dtypes_df, width="stretch")
 
     st.subheader("Summary Statistics")
+
+    st.write("**Numeric columns** - `df.describe()`")
+    st.dataframe(df.describe(), width="stretch")
     st.write(
         """
-        `describe(include="all")` summarizes numeric and text columns together.
-        For text columns it shows the number of unique values and the most frequent one.
+        For each numeric column: count, mean, standard deviation (std), minimum,
+        quartiles (25%, 50% = median, 75%) and maximum. The count is 10,999 everywhere,
+        so there are no missing values. The ranges are very different (e.g. rating 1-5,
+        weight up to about 7,800 grams), which is checked again in the scale check.
         """
     )
-    st.dataframe(df.describe(include="all"), width="stretch")
+
+    st.write("**Categorical columns** - `df.describe(include=\"object\")`")
+    st.dataframe(df.describe(include="object").astype(str), width="stretch")
+    st.write(
+        """
+        For each categorical column: count, number of different categories (unique),
+        the most frequent category (top) and how often it appears (freq).
+        """
+    )
 
     st.subheader("Class Distribution")
     class_counts = y.value_counts().sort_index()
