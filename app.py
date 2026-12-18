@@ -113,32 +113,14 @@ with tab1:
           the warehouse. This classifier can help e-commerce companies and logistics teams.
         - **One row:** one shipped customer order
         - **Target variable:** `Reached.on.Time_Y.N` (categorical, binary): **1 = NOT on time (late)**, **0 = on time**
-        - **Predictive variables:** the 10 columns in the table below (the `ID` column is dropped because it is only a row number)
+        - **Predictive variables (10):**
+            - *Categorical:* `Warehouse_block` (A, B, C, D, F), `Mode_of_Shipment` (Ship, Flight, Road),
+              `Product_importance` (low, medium, high), `Gender` (F, M)
+            - *Numeric:* `Customer_care_calls`, `Customer_rating` (1-5), `Cost_of_the_Product` (USD),
+              `Prior_purchases`, `Discount_offered`, `Weight_in_gms`
+            - The `ID` column is dropped because it is only a row number.
         """
     )
-
-    st.subheader("Predictive Variables")
-    predictors_df = pd.DataFrame({
-        "Variable": [
-            "Warehouse_block", "Mode_of_Shipment", "Product_importance", "Gender",
-            "Customer_care_calls", "Customer_rating", "Cost_of_the_Product",
-            "Prior_purchases", "Discount_offered", "Weight_in_gms"
-        ],
-        "Type": ["Categorical"] * 4 + ["Numeric"] * 6,
-        "Description": [
-            "Warehouse section the product is stored in (A, B, C, D, F)",
-            "How the order is shipped (Ship, Flight, Road)",
-            "Importance of the product (low, medium, high)",
-            "Gender of the customer (F, M)",
-            "Number of calls the customer made about the order",
-            "Customer's rating of the company (1 = worst, 5 = best)",
-            "Price of the product (USD)",
-            "Number of previous purchases by the customer",
-            "Discount given on the product",
-            "Weight of the product in grams"
-        ]
-    })
-    st.dataframe(predictors_df, width="stretch", hide_index=True)
 
     st.subheader("Data Preview")
     rows_to_show = st.slider("Select number of rows to display:", 5, 50, 10)
