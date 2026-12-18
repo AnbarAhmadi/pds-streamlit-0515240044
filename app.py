@@ -109,6 +109,15 @@ with tab1:
         """
     )
 
+    st.subheader("Problem")
+    st.write(
+        """
+        The goal is to predict whether an online order will reach the customer
+        **on time or late**, using information about the order such as shipment mode,
+        product weight, discount and customer care calls. This is a **binary classification** problem.
+        """
+    )
+
     st.subheader("Why It Matters Today")
     st.write(
         """
