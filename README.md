@@ -6,6 +6,10 @@ A Streamlit classification app that predicts whether an e-commerce order will re
 
 **Student number:** 0515240044 
 
+## App Link
+
+https://e-commerce-shipping-delay-prediction.streamlit.app/
+
 ## problem 
 
 Late deliveries make customers unhappy, so if a company knows early which orders are risky, it can act before the customer complains.
@@ -33,13 +37,9 @@ Late deliveries make customers unhappy, so if a company knows early which orders
     - `Discount_offered`: discount given on the product
     - `Weight_in_gms`: product weight in grams
 
-## App Link
-
-https://e-commerce-shipping-delay-prediction.streamlit.app/
 
 ## App structure
 
-0. Introduction
 1. Data Overview
 2. Visualization
 3. Pre-processing
@@ -66,4 +66,4 @@ Run the commands from the project folder so that the relative path `data/ecommer
 
 ## AI Use Statement
 
-[AI USE STATEMENT - describe which AI tools you used and for what]
+Claude (Anthropic, via Claude Code in VS Code) was used as a coding and concept-explanation assistant for the Streamlit, pandas, and scikit-learn pipeline. I chose the dataset and design, reviewed and corrected all AI outputs, verified metrics against `data/ecommerce_shipping.csv` , project guidelines  and course slides (data leakage, pre-processing, feature selection, Random Forest), and tested every tab locally with `streamlit run app.py` before deployment.
