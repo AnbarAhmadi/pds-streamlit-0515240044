@@ -99,44 +99,21 @@ tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
 with tab1:
     st.header("Data Overview")
 
-    st.subheader("Dataset and Source")
     st.write(
         """
-        **Dataset:** E-Commerce Shipping Data (10,999 orders, 12 columns)
-
-        **Source:** [Kaggle - Prachi Gopalani](https://www.kaggle.com/datasets/prachi13/customer-analytics).
-        The data comes from an international e-commerce company that sells electronic products.
-        """
-    )
-
-    st.subheader("Problem")
-    st.write(
-        """
-        The goal is to predict whether an online order will reach the customer
-        **on time or late**, using information about the order such as shipment mode,
-        product weight, discount and customer care calls. This is a **binary classification** problem.
-        """
-    )
-
-    st.subheader("Why It Matters Today")
-    st.write(
-        """
-        Online shopping keeps growing, and customers expect fast and reliable delivery.
-        A late order makes customers unhappy, leads to complaints and can cost the company
-        future sales. If a company can predict which orders are likely to be late, it can act
-        early: warn the customer, choose a faster shipment mode or check the warehouse.
-        This classifier can help e-commerce companies and logistics teams.
-        """
-    )
-
-    st.subheader("What One Row Represents")
-    st.write("Each row is **one shipped customer order**.")
-
-    st.subheader("Target Variable")
-    st.write(
-        """
-        `Reached.on.Time_Y.N` is a categorical (binary) variable:
-        **1 = NOT on time (late)**, **0 = on time**.
+        - **Dataset:** E-Commerce Shipping Data (10,999 orders, 12 columns)
+        - **Source:** [Kaggle - Prachi Gopalani](https://www.kaggle.com/datasets/prachi13/customer-analytics),
+          data from an international e-commerce company that sells electronic products
+        - **Problem:** predict whether an online order will reach the customer **on time or late**,
+          using order information such as shipment mode, product weight, discount and customer care calls
+          (a **binary classification** problem)
+        - **Why it matters today:** online shopping keeps growing and customers expect fast delivery.
+          Late orders lead to unhappy customers, complaints and lost sales. If a company knows early
+          which orders are risky, it can warn the customer, choose a faster shipment mode or check
+          the warehouse. This classifier can help e-commerce companies and logistics teams.
+        - **One row:** one shipped customer order
+        - **Target variable:** `Reached.on.Time_Y.N` (categorical, binary): **1 = NOT on time (late)**, **0 = on time**
+        - **Predictive variables:** the 10 columns in the table below (the `ID` column is dropped because it is only a row number)
         """
     )
 
@@ -162,7 +139,6 @@ with tab1:
         ]
     })
     st.dataframe(predictors_df, width="stretch", hide_index=True)
-    st.write("The `ID` column is dropped because it is only a row number.")
 
     st.subheader("Data Preview")
     rows_to_show = st.slider("Select number of rows to display:", 5, 50, 10)
